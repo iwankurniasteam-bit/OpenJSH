@@ -9,7 +9,7 @@ Recommended Requirements: Windows 8 or macOS 10.14 or Linux Kernel 4.0, 4 GB fre
 
 This is a project  that is in early access. so don’t expect much from me.
 
-* this project is just for hobbies, not gonna be planning to become a giant like linux or bash. This project is made by an 11 yo are the free time so don't mind if there is so much bugs
+* this project is just for hobbies, not gonna be planning to become a giant like linux or bash. This project is made by me on my free time so don't mind if there is so much bugs
 
 * DISCLAIMER!!!!! The jarfile included in the repository is a really early build from 20th September 2026, so it's not going to have the newest version and newest feature unless you compile it from source
 
