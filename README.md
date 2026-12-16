@@ -5,17 +5,13 @@ OpenJSH is a lightweight bash-like shell for macOS, Windows, and Linux (all dist
 
 Like Windows 1.0-3.1, it's a seperate app/jar. not a bash replacement.
 
-Recommended Requirements: Windows 7 SP1 or macOS 10.12 or Linux Kernel 3.10, 4 GB free storage, 512 MB RAM, Intel Core 2 Duo or AMD A8-3850. NVIDIA GeForce GTX 680
+Recommended Requirements: Windows 8 or macOS 10.14 or Linux Kernel 4.0, 4 GB free storage, 512 MB RAM, Intel Core 2 Duo or AMD A8-3850. NVIDIA GeForce GTX 680
 
-This is a project  that is in early access. so don’t expect much from me, OpenJSH 0.0.1 InDev added
+This is a project  that is in early access. so don’t expect much from me.
 
-* ls
-* cd directory>
-* Full integration with bash/zsh
-* cd
+* this project is just for hobbies, not gonna be planning to become a giant like linux or bash. This project is made by an 11 yo are the free time so don't mind if there is so much bugs
 
-* this project is just for hobbies, not gonna be planning to become a giant like linux or bash. This project is made by an 11 yo ar the free time so don't mind if there is so much bugs
-
+* DISCLAIMER!!!!! The jarfile included in the repository is a really early build from 20th September 2026, so it's not going to have the newest version and newest feature unless you compile it from source
 
 # Changelogs
  * v0.1.4, Added ls, cd, and cd to ~ or C:\
