@@ -15,3 +15,14 @@ This is a project  that is in early access. so don’t expect much from me, Open
 * cd
 
 * this project is just for hobbies, not gonna be planning to become a giant like linux or bash. This project is made by an 11 yo ar the free time so don't mind if there is so much bugs
+
+
+# Changelogs
+ * v0.1.4, Added ls, cd, and cd to ~ or C:\
+ * v0.1.5, Added cat and Python support
+ * v0.2.0, Added the command 'fuck' it fixes the previous typo in the previous line, Example output:
+   USER> sl
+   command not found
+   USER> fuck
+   dir1
+   dir2
