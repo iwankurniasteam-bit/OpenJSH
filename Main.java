@@ -1,10 +1,20 @@
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Main {
+    // Track state from the previous command
+    private static String lastInput = null;
+    private static String lastStderr = "";
+    private static int lastExitCode = 0;
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         File currentDir = new File(System.getProperty("user.home"));
@@ -24,6 +34,28 @@ public class Main {
                 continue;
             }
 
+            // Handle the 'fuck' command before updating lastInput
+            if (input.equals("fuck")) {
+                if (lastInput == null || lastExitCode == 0) {
+                    System.out.println("Nothing to fix!");
+                    continue;
+                }
+
+                String fixedInput = suggestFix(lastInput, lastStderr);
+                if (fixedInput == null) {
+                    System.out.println("No fix found for: " + lastInput);
+                    continue;
+                }
+
+                System.out.println("Running: " + fixedInput);
+                input = fixedInput; // Replace current input with the fixed command
+            }
+
+            // Reset state for the command we are about to run
+            lastInput = input;
+            lastStderr = "";
+            lastExitCode = 0;
+
             List<String> tokens = parseArguments(input);
             String command = tokens.get(0);
 
@@ -42,43 +74,15 @@ public class Main {
             } else if (command.equals("pwd")) {
                 printWorkingDirectory(currentDir);
                 continue;
+            }
 
-            } else if (command.equals("help")) {
-                System.out.println("Commands are: exit, cd, ls, pwd, help, go to https://github.com/iwankurniasteam-bit/OpenJSH for more information on the README.md");
-                continue;
-
-            } else if (command.equals("abouts")) {
-                System.out.println("This is OpenJSH, a shell made with java made by a 6th grader in his free time, thanks for using OpenJSH as it helps a lot!");
-                continue;
-
-            } else if (command.equals("openjsh")) {
-                System.out.println("Error: invalid, try typing OJ ") ;
-                continue;
-
-            } else if (command.equals("OJ")) {
-                System.out.println("LIST OF OPENJSH COMMANDS: OJ, OJSH, OJLS, JRN");
-                continue;
-
-            } else if (command.equals("OJSH")) {
-                System.out.println("OpenJSH version is 0.15.0 dev.1, Build 131026, build date is 13 Oct 2026") ;
-                continue;
-
-            } else if (command.equals("JRN")) {
-                System.out.println("OpenJSH runs Java 17 LTE");
-                continue;
-
-            } else if (command.equals("pmt")) {
-                System.out.println("pmt is WIP");
-                continue;
-
-            } else if (command.equals(""))
             try {
                 executeCommand(tokens, currentDir);
 
             } catch (IOException e) {
-                System.err.println(
-                        "Command not found or failed to run: " + command
-                );
+                lastExitCode = 127; // Standard "command not found" exit code
+                lastStderr = "Command not found: " + command;
+                System.err.println(lastStderr);
 
             } catch (InterruptedException e) {
                 System.err.println("Process was interrupted.");
@@ -96,29 +100,72 @@ public class Main {
 
         ProcessBuilder pb = new ProcessBuilder(tokens);
         pb.directory(currentDir);
-        pb.inheritIO();
+
+        // Inherit stdin and stdout, but pipe stderr so we can read AND print it
+        pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
+        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
         Process process = pb.start();
-        process.waitFor();
+
+        // Capture stderr while displaying it to the user
+        StringBuilder stderrBuilder = new StringBuilder();
+        try (BufferedReader errReader = new BufferedReader(
+                new InputStreamReader(process.getErrorStream()))) {
+            String line;
+            while ((line = errReader.readLine()) != null) {
+                System.err.println(line);
+                stderrBuilder.append(line).append("\n");
+            }
+        }
+
+        lastExitCode = process.waitFor();
+        lastStderr = stderrBuilder.toString();
     }
 
-    private static File handleCd(
-            List<String> tokens,
-            File currentDir
-    ) {
+    private static String suggestFix(String cmd, String stderr) {
+        List<String> tokens = parseArguments(cmd);
+        String firstWord = tokens.get(0);
+
+        // Rule 1: Common command typos (including built-ins)
+        Map<String, String> typos = Map.of(
+                "sl", "ls",
+                "cta", "cat",
+                "gti", "git",
+                "pyhton", "python",
+                "pdc", "pwd",
+                "cdd", "cd"
+        );
+        if (typos.containsKey(firstWord)) {
+            return cmd.replaceFirst(Pattern.quote(firstWord), typos.get(firstWord));
+        }
+
+        // Rule 2: Permission denied -> prepend sudo
+        if (stderr.contains("Permission denied") || stderr.contains("EACCES")) {
+            return "sudo " + cmd;
+        }
+
+        // Rule 3: Git "Did you mean" suggestions
+        if (firstWord.equals("git") && stderr.contains("Did you mean")) {
+            Pattern p = Pattern.compile("Did you mean this\\?\\s+([a-zA-Z0-9_-]+)");
+            Matcher m = p.matcher(stderr);
+            if (m.find() && tokens.size() > 1) {
+                String badSubcommand = tokens.get(1);
+                return cmd.replaceFirst(Pattern.quote(badSubcommand), m.group(1));
+            }
+        }
+
+        return null;
+    }
+
+    private static File handleCd(List<String> tokens, File currentDir) {
         if (tokens.size() < 2) {
             return new File(System.getProperty("user.home"));
         }
 
         String targetPath = tokens.get(1);
-
-        File newDir;
-
-        if (targetPath.startsWith("/")) {
-            newDir = new File(targetPath);
-        } else {
-            newDir = new File(currentDir, targetPath);
-        }
+        File newDir = targetPath.startsWith("/")
+                ? new File(targetPath)
+                : new File(currentDir, targetPath);
 
         if (newDir.exists() && newDir.isDirectory()) {
             try {
@@ -127,10 +174,9 @@ public class Main {
                 return newDir;
             }
         } else {
-            System.err.println(
-                    "cd: no such file or directory: " + targetPath
-            );
-
+            lastExitCode = 1;
+            lastStderr = "cd: no such file or directory: " + targetPath;
+            System.err.println(lastStderr);
             return currentDir;
         }
     }
@@ -139,30 +185,26 @@ public class Main {
         try {
             System.out.println(directory.getCanonicalPath());
         } catch (IOException e) {
-            System.err.println(
-                    "pwd: unable to determine current directory"
-            );
+            lastExitCode = 1;
+            lastStderr = "pwd: unable to determine current directory";
+            System.err.println(lastStderr);
         }
     }
 
     private static List<String> parseArguments(String input) {
         List<String> tokens = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
-
         boolean insideQuotes = false;
 
         for (int i = 0; i < input.length(); i++) {
             char c = input.charAt(i);
-
             if (c == '"') {
                 insideQuotes = !insideQuotes;
-
             } else if (c == ' ' && !insideQuotes) {
                 if (sb.length() > 0) {
                     tokens.add(sb.toString());
                     sb.setLength(0);
                 }
-
             } else {
                 sb.append(c);
             }
@@ -171,18 +213,17 @@ public class Main {
         if (sb.length() > 0) {
             tokens.add(sb.toString());
         }
-
         return tokens;
     }
 
     private static void listFiles(File directory) {
         File[] files = directory.listFiles();
-
         if (files == null) {
-            System.err.println("ls: unable to read directory");
+            lastExitCode = 1;
+            lastStderr = "ls: unable to read directory";
+            System.err.println(lastStderr);
             return;
         }
-
         for (File file : files) {
             System.out.println(file.getName());
         }
