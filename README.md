@@ -16,4 +16,6 @@ This is a project  that is in early access. so don’t expect much from me.
 # Changelogs
  * v0.1.4, Added ls, cd, and cd to ~ or C:\
  * v0.1.5, Added cat and Python support
- * v0.2.0, Added the command 'fuck' it fixes the previous typo in the previous line, Example output:
+ * v0.1.6, Added version check commands and java runtime check commands
+ * v0.1.7, Removed version check commands and java runtime check commands
+ * v0.2.0, Added the command 'fuck' it fixes the previous typo in the previous line
