@@ -35,7 +35,7 @@ public class Main {
             }
 
             // Handle the 'fuck' command before updating lastInput
-            if (input.equals("fuck")) {
+            if (input.equals("fixplz")) {
                 if (lastInput == null || lastExitCode == 0) {
                     System.out.println("Nothing to fix!");
                     continue;
