@@ -18,4 +18,8 @@ This is a project  that is in early access. so don’t expect much from me.
  * v0.1.5, Added cat and Python support
  * v0.1.6, Added version check commands and java runtime check commands
  * v0.1.7, Removed version check commands and java runtime check commands
- * v0.2.0, Added the command 'fuck' it fixes the previous typo in the previous line
+ * v0.2.0, Added the command 'fuck' it fixes the previous typo in the previous line and adds sudo 
+
+# Upcoming
+* v0.2.1(currently in beta) Adding the command 'Ultrafetch' to fetch your hardware and systems
+* v0.2.2 (currently an idea/prototype) Adding piping in OpenJSH
